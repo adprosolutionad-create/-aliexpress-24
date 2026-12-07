@@ -190,6 +190,27 @@
             </div>
         </div>
 
+        <!-- Firebase Permission Warning Banner (Shown only if Firestore Rules block writes) -->
+        <div id="firebase-permission-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 mb-6 text-sm text-amber-900">
+            <div class="flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 text-lg mt-0.5"></i>
+                <div class="flex-1">
+                    <h4 class="font-bold text-amber-950">Firebase Firestore Rules Need Updating (Currently Saving Locally)</h4>
+                    <p class="text-xs text-amber-800 mt-1">
+                        Your Firebase database (<b>aliexpress-24-1c6c1</b>) is blocking writes with <code>Missing or insufficient permissions</code>. Your changes are still saved locally on this device, and to sync them across all devices, open your <a href="https://console.firebase.google.com/project/aliexpress-24-1c6c1/firestore/rules" target="_blank" class="underline font-bold text-blue-700">Firebase Firestore Rules</a> and publish:
+                    </p>
+                    <pre class="mt-2 bg-slate-900 text-emerald-400 text-xs p-2.5 rounded-xl overflow-x-auto select-all">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+                </div>
+            </div>
+        </div>
+
         <!-- Admin Navigation Tabs -->
         <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
             <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white transition">
@@ -240,9 +261,43 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Product Image URL *</label>
-                        <input type="url" id="prod-image" required placeholder="https://example.com/image.jpg" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                        <p class="text-xs text-slate-400 mt-1">Provide a direct link to the product image.</p>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-sm font-medium text-slate-700">Product Image *</label>
+                            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+                                <button type="button" id="img-mode-upload" onclick="setImageInputMode('upload')" class="px-2.5 py-1 rounded-md font-semibold bg-white text-blue-600 shadow-sm transition">
+                                    <i class="fa-solid fa-upload mr-1"></i>Upload Photo
+                                </button>
+                                <button type="button" id="img-mode-url" onclick="setImageInputMode('url')" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition">
+                                    <i class="fa-solid fa-link mr-1"></i>Image URL
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload Photo Box -->
+                        <div id="prod-image-upload-box" class="space-y-2">
+                            <label for="prod-image-file" class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition">
+                                <div class="flex flex-col items-center justify-center py-2 text-center px-2">
+                                    <i class="fa-solid fa-cloud-arrow-up text-xl text-blue-500 mb-1"></i>
+                                    <p class="text-xs font-medium text-slate-700">Click to choose photo from device</p>
+                                    <p class="text-[10px] text-slate-400">JPG, PNG, WEBP (Auto-optimized)</p>
+                                </div>
+                                <input id="prod-image-file" type="file" accept="image/*" onchange="handleImageFileUpload(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <!-- Image URL Input Box -->
+                        <div id="prod-image-url-box" class="hidden">
+                            <input type="text" id="prod-image" oninput="updateImagePreview(this.value)" placeholder="https://example.com/image.jpg" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                            <p class="text-xs text-slate-400 mt-1">Provide a direct link to the product image.</p>
+                        </div>
+
+                        <!-- Live Image Preview -->
+                        <div id="prod-image-preview-wrap" class="hidden mt-2 relative w-full h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                            <img id="prod-image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                            <button type="button" onclick="clearProductImage()" title="Remove image" class="absolute top-1.5 right-1.5 bg-slate-900/75 hover:bg-red-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center transition">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div>
@@ -448,11 +503,11 @@
     <!-- Application Logic with Firebase Real-Time Sync -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Your Firebase Configuration
-        const userFirebaseConfig = {
+        const firebaseConfig = {
             apiKey: "AIzaSyDhZoh_XETTw0vdJO3-5wHoY7Fb9en4S-U",
             authDomain: "aliexpress-24-1c6c1.firebaseapp.com",
             projectId: "aliexpress-24-1c6c1",
@@ -461,17 +516,55 @@
             appId: "1:666354766507:web:997f89a56097a3d6ad1dee",
             measurementId: "G-YY0N0B6X79"
         };
+        const appId = 'aliexpress-24-1c6c1';
 
-        // Use environment config if present, otherwise use your provided Firebase config
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userFirebaseConfig;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aliexpress-24-1c6c1';
-
-        // Initialize Firebase
+        // Initialize Firebase directly with your project
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         let currentUser = null;
+        let authReadyPromise = null;
+        let isCloudBlocked = false;
+        const LOCAL_STORAGE_KEY = 'megashop_affiliate_backup_v1';
+
+        function saveToLocalBackup() {
+            try {
+                const payload = {
+                    siteSettings: appState.siteSettings,
+                    categories: appState.categories,
+                    adminCreds: appState.adminCreds,
+                    products: appState.products
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Local backup storage limit reached:', e);
+            }
+        }
+
+        function loadFromLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (data.siteSettings) appState.siteSettings = { ...appState.siteSettings, ...data.siteSettings };
+                if (Array.isArray(data.categories) && data.categories.length) appState.categories = data.categories;
+                if (data.adminCreds) appState.adminCreds = data.adminCreds;
+                if (Array.isArray(data.products)) appState.products = data.products;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function markCloudPermissionBlocked(blocked) {
+            isCloudBlocked = blocked;
+            const banner = document.getElementById('firebase-permission-banner');
+            if (banner) {
+                if (blocked) banner.classList.remove('hidden');
+                else banner.classList.add('hidden');
+            }
+        }
 
         // --- 1. INITIAL STATE & DATA ---
         const defaultProducts = [
@@ -546,31 +639,40 @@
         };
 
         // --- 2. FIREBASE REAL-TIME SYNC SETUP ---
-        async function initFirebaseSync() {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-            } catch (err) {
-                console.warn("Anonymous auth fallback or disabled in console, proceeding with public rules:", err);
-                currentUser = { uid: 'public-client' };
+        function ensureFirebaseAuth() {
+            if (!authReadyPromise) {
+                authReadyPromise = signInAnonymously(auth)
+                    .then((cred) => {
+                        currentUser = cred.user;
+                        return currentUser;
+                    })
+                    .catch((err) => {
+                        console.warn("Anonymous auth disabled in Firebase Console, using public Firestore access:", err.code);
+                        currentUser = { uid: 'public-client' };
+                        return currentUser;
+                    });
             }
+            return authReadyPromise;
+        }
+
+        async function initFirebaseSync() {
+            loadFromLocalBackup();
+            renderAll();
+
+            await ensureFirebaseAuth();
 
             // Listen to Site Settings, Categories & Admin Credentials in Real-Time
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_config', 'main');
             onSnapshot(configDocRef, async (docSnap) => {
+                markCloudPermissionBlocked(false);
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     if (data.siteSettings) appState.siteSettings = { ...appState.siteSettings, ...data.siteSettings };
                     if (data.categories && Array.isArray(data.categories)) appState.categories = data.categories;
                     if (data.adminCreds) appState.adminCreds = data.adminCreds;
+                    saveToLocalBackup();
                     renderAll();
                 } else {
-                    // Seed initial config to Firestore on first run
                     try {
                         await setDoc(configDocRef, {
                             siteSettings: appState.siteSettings,
@@ -578,43 +680,56 @@
                             adminCreds: appState.adminCreds
                         });
                     } catch (e) {
-                        console.error("Failed to seed config:", e);
+                        if (e.code === 'permission-denied') {
+                            markCloudPermissionBlocked(true);
+                        }
                     }
                 }
             }, (error) => {
-                console.error("Firestore config listener error:", error);
+                if (error.code === 'permission-denied') {
+                    markCloudPermissionBlocked(true);
+                } else {
+                    console.warn("Firestore config listener warning:", error.message);
+                }
             });
 
             // Listen to Products Collection in Real-Time
             const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'store_products');
             onSnapshot(productsColRef, async (snapshot) => {
+                markCloudPermissionBlocked(false);
                 if (!snapshot.empty) {
                     const fetchedProducts = [];
                     snapshot.forEach((docItem) => {
                         fetchedProducts.push(docItem.data());
                     });
-                    // Sort newest first by createdAt timestamp if available
                     fetchedProducts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     appState.products = fetchedProducts;
+                    saveToLocalBackup();
                     renderAll();
                 } else {
-                    // Seed initial sample products if Firestore collection is empty
                     try {
                         for (let i = 0; i < defaultProducts.length; i++) {
                             const p = { ...defaultProducts[i], createdAt: Date.now() - i * 1000 };
                             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', p.id), p);
                         }
                     } catch (e) {
-                        console.error("Failed to seed products:", e);
+                        if (e.code === 'permission-denied') {
+                            markCloudPermissionBlocked(true);
+                        }
                     }
                 }
             }, (error) => {
-                console.error("Firestore products listener error:", error);
+                if (error.code === 'permission-denied') {
+                    markCloudPermissionBlocked(true);
+                } else {
+                    console.warn("Firestore products listener warning:", error.message);
+                }
             });
         }
 
         async function syncConfigToCloud() {
-            if (!currentUser) return;
+            saveToLocalBackup();
+            await ensureFirebaseAuth();
             try {
                 const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_config', 'main');
                 await setDoc(configDocRef, {
@@ -622,9 +737,13 @@
                     categories: appState.categories,
                     adminCreds: appState.adminCreds
                 }, { merge: true });
+                markCloudPermissionBlocked(false);
             } catch (err) {
-                console.error("Error saving config to Firebase:", err);
-                showToast("Failed to sync settings to cloud. Check Firebase rules.", "error");
+                if (err.code === 'permission-denied') {
+                    markCloudPermissionBlocked(true);
+                } else {
+                    console.warn("Cloud sync warning:", err.message);
+                }
             }
         }
 
@@ -981,6 +1100,87 @@
         };
 
         // --- 7. ADMIN CRUD: PRODUCTS (Syncs to Firebase) ---
+        window.setImageInputMode = function(mode) {
+            const uploadBox = document.getElementById('prod-image-upload-box');
+            const urlBox = document.getElementById('prod-image-url-box');
+            const btnUpload = document.getElementById('img-mode-upload');
+            const btnUrl = document.getElementById('img-mode-url');
+
+            if (mode === 'upload') {
+                uploadBox.classList.remove('hidden');
+                urlBox.classList.add('hidden');
+                btnUpload.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-blue-600 shadow-sm transition';
+                btnUrl.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                uploadBox.classList.add('hidden');
+                urlBox.classList.remove('hidden');
+                btnUrl.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-blue-600 shadow-sm transition';
+                btnUpload.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+        };
+
+        window.updateImagePreview = function(src) {
+            const wrap = document.getElementById('prod-image-preview-wrap');
+            const img = document.getElementById('prod-image-preview');
+            if (src && src.trim()) {
+                img.src = src.trim();
+                wrap.classList.remove('hidden');
+            } else {
+                img.src = '';
+                wrap.classList.add('hidden');
+            }
+        };
+
+        window.clearProductImage = function() {
+            document.getElementById('prod-image').value = '';
+            document.getElementById('prod-image-file').value = '';
+            updateImagePreview('');
+        };
+
+        window.handleImageFileUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Compress & resize image so it saves fast and stays well within Firestore 1MB limit
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('prod-image').value = compressedDataUrl;
+                    updateImagePreview(compressedDataUrl);
+                    showToast('Photo uploaded & optimized!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
         function renderAdminProducts() {
             const tbody = document.getElementById('admin-products-list');
             document.getElementById('admin-total-products').textContent = `Total: ${appState.products.length}`;
@@ -1021,6 +1221,19 @@
 
         window.saveProduct = async function(e) {
             e.preventDefault();
+            const imageVal = document.getElementById('prod-image').value.trim();
+            if (!imageVal) {
+                showToast('Please upload a product photo or enter an image URL!', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('prod-submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving...`;
+
+            await ensureFirebaseAuth();
+
             const id = document.getElementById('prod-id').value;
             const existing = id ? appState.products.find(p => p.id === id) : null;
             
@@ -1030,7 +1243,7 @@
                 price: document.getElementById('prod-price').value.trim(),
                 oldPrice: document.getElementById('prod-old-price').value.trim(),
                 category: document.getElementById('prod-category').value,
-                image: document.getElementById('prod-image').value.trim(),
+                image: imageVal,
                 affiliateLink: document.getElementById('prod-link').value.trim(),
                 description: document.getElementById('prod-desc').value.trim(),
                 createdAt: existing ? (existing.createdAt || Date.now()) : Date.now()
@@ -1038,11 +1251,31 @@
 
             try {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', productData.id), productData);
+                markCloudPermissionBlocked(false);
                 showToast(id ? 'Product updated everywhere!' : 'New product published everywhere!');
                 resetProductForm();
             } catch (err) {
-                console.error("Error saving product:", err);
-                showToast('Error saving product to cloud.', 'error');
+                if (err.code === 'permission-denied') {
+                    markCloudPermissionBlocked(true);
+                    // Update locally so the user can still manage products immediately
+                    if (id) {
+                        const idx = appState.products.findIndex(p => p.id === id);
+                        if (idx !== -1) appState.products[idx] = productData;
+                    } else {
+                        appState.products.unshift(productData);
+                    }
+                    saveToLocalBackup();
+                    renderAll();
+                    resetProductForm();
+                    showToast(id ? 'Product updated locally (Update Firebase Rules to sync globally)' : 'Product saved locally (Update Firebase Rules to sync globally)');
+                } else {
+                    showToast(`Error saving product: ${err.message || err.code}`, 'error');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                if (document.getElementById('prod-id').value) {
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
             }
         };
 
@@ -1059,6 +1292,13 @@
             document.getElementById('prod-link').value = p.affiliateLink;
             document.getElementById('prod-desc').value = p.description || '';
 
+            if (p.image && p.image.startsWith('data:')) {
+                setImageInputMode('upload');
+            } else {
+                setImageInputMode('url');
+            }
+            updateImagePreview(p.image);
+
             document.getElementById('product-form-title').textContent = 'Edit Product';
             document.getElementById('prod-submit-btn').innerHTML = `<i class="fa-solid fa-check mr-1"></i> Update Product`;
             document.getElementById('prod-cancel-btn').classList.remove('hidden');
@@ -1067,18 +1307,31 @@
         };
 
         window.deleteProduct = async function(id) {
+            await ensureFirebaseAuth();
             try {
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', id));
+                markCloudPermissionBlocked(false);
                 showToast('Product deleted everywhere');
             } catch (err) {
-                console.error("Error deleting product:", err);
-                showToast('Error deleting product.', 'error');
+                if (err.code === 'permission-denied') {
+                    markCloudPermissionBlocked(true);
+                    appState.products = appState.products.filter(p => p.id !== id);
+                    saveToLocalBackup();
+                    renderAll();
+                    showToast('Product deleted locally');
+                } else {
+                    showToast(`Error deleting product: ${err.code || 'failed'}`, 'error');
+                }
             }
         };
 
         window.resetProductForm = function() {
             document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
+            document.getElementById('prod-image').value = '';
+            document.getElementById('prod-image-file').value = '';
+            updateImagePreview('');
+            setImageInputMode('upload');
             document.getElementById('product-form-title').textContent = 'Add New Product';
             document.getElementById('prod-submit-btn').innerHTML = `<i class="fa-solid fa-plus mr-1"></i> Save Product`;
             document.getElementById('prod-cancel-btn').classList.add('hidden');
