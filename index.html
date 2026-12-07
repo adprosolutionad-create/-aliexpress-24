@@ -3,20 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>aliexpress 24 - Global Deals & Affiliate Store</title>
+    <title>Mega Shop - Best Affiliate Store</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Google Fonts: Inter for English -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#f59e0b',
+                        dark: '#0f172a'
+                    }
+                }
+            }
         }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for category tabs */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -24,360 +36,422 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
+        body {
+            background-color: #f8fafc;
         }
     </style>
-    <!-- Dynamic Custom Pixel Container -->
-    <div id="custom-pixel-container"></div>
 </head>
-<body class="text-gray-800 antialiased flex flex-col min-h-screen">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Custom Notification Toast (Replaces alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Top Navigation Header -->
-    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
-        <!-- Main Header Row -->
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-3">
-                
-                <!-- Mobile Menu Toggle & Brand Logo -->
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition" aria-label="Menu">
+            <div class="flex justify-between items-center h-16">
+                <!-- Mobile Menu Button & Logo -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
                         <i class="fa-solid fa-bars text-xl"></i>
                     </button>
-
-                    <div onclick="selectCategory('all'); switchView('store');" class="flex items-center gap-2.5 cursor-pointer">
-                        <div id="header-logo-container" class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
-                            <i class="fa-solid fa-bag-shopping text-lg"></i>
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="selectCategory('all'); switchView('store');">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md">
+                            <i class="fa-solid fa-bag-shopping"></i>
                         </div>
                         <div>
-                            <h1 id="header-store-name" class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent leading-tight">
-                                aliexpress 24
+                            <h1 id="header-store-name" class="text-xl sm:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+                                Mega Shop
                             </h1>
-                            <p id="header-store-tagline" class="text-[11px] text-gray-500 hidden sm:block">Global Deals & Trending Products</p>
+                            <p id="header-store-tagline" class="text-xs text-slate-500 hidden sm:block">Your Trusted Destination for Best Products</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Search Bar (Desktop) -->
-                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                <div class="hidden md:flex flex-1 max-w-md mx-8">
                     <div class="relative w-full">
-                        <input type="text" id="desktop-search-input" oninput="handleSearch(this.value)" placeholder="Search products, brands & deals..." 
-                            class="w-full pl-10 pr-4 py-2 bg-gray-100 border border-transparent focus:bg-white focus:border-orange-500 rounded-xl text-sm transition-all outline-none">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="search-input-desktop" oninput="handleSearch(this.value)" placeholder="Search products (e.g., Watch, Mobile, T-Shirt)..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 border-transparent focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-xl text-sm transition-all outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400"></i>
                     </div>
                 </div>
 
-                <!-- Right Controls: Admin Panel Button -->
-                <div class="flex items-center gap-2">
-                    <button id="nav-store-btn" onclick="switchView('store')" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100 transition flex items-center gap-2">
-                        <i class="fa-solid fa-store text-orange-500"></i>
-                        <span>Store</span>
+                <!-- Navigation Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="nav-store-btn" onclick="switchView('store')" class="hidden px-3 py-2 text-sm font-medium text-slate-700 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 rounded-xl transition">
+                        <i class="fa-solid fa-store mr-1"></i> <span>View Store</span>
                     </button>
-
-                    <button id="nav-admin-btn" onclick="openAdminAccess()" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white shadow-sm transition flex items-center gap-2">
+                    <button id="nav-admin-btn" onclick="openAdminAccess()" class="px-3.5 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-xl shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-user-shield"></i>
                         <span id="admin-btn-text">Admin Panel</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Mobile Search Bar -->
+            <!-- Search Bar (Mobile) -->
             <div class="pb-3 md:hidden">
                 <div class="relative w-full">
-                    <input type="text" id="mobile-search-input" oninput="handleSearch(this.value)" placeholder="Search products..." 
-                        class="w-full pl-9 pr-4 py-2 bg-gray-100 border border-transparent focus:bg-white focus:border-orange-500 rounded-xl text-sm transition-all outline-none">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                    <input type="text" id="search-input-mobile" oninput="handleSearch(this.value)" placeholder="Search your favorite products..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-100 border-transparent focus:bg-white focus:border-blue-500 rounded-xl text-sm outline-none">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Primary Navigation Menu Bar with Dynamic Categories -->
-        <nav class="bg-gray-900 text-white border-t border-gray-800 hidden lg:block">
+        <!-- MAIN NAVIGATION MENU BAR (Categories in Menu) -->
+        <nav id="main-menu-bar" class="bg-slate-900 text-white border-t border-slate-800 hidden lg:block">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ul id="desktop-menu-categories" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5 text-sm font-medium">
-                    <!-- Dynamic Menu Categories Rendered Here -->
+                    <!-- Menu Categories injected dynamically -->
                 </ul>
             </div>
         </nav>
 
-        <!-- Mobile Slide-Down Category Menu -->
-        <div id="mobile-menu-drawer" class="hidden lg:hidden bg-white border-t border-gray-100 px-4 py-3 shadow-lg">
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Categories Menu</p>
-            <div id="mobile-menu-categories" class="flex flex-col gap-1">
-                <!-- Dynamic Mobile Menu Categories Rendered Here -->
-            </div>
+        <!-- Mobile Slide-down Category Menu -->
+        <div id="mobile-menu-drawer" class="hidden lg:hidden bg-slate-900 text-white border-t border-slate-800 px-4 py-3">
+            <p class="text-xs text-slate-400 uppercase font-semibold mb-2">Menu & Categories</p>
+            <ul id="mobile-menu-categories" class="flex flex-col gap-1">
+                <!-- Mobile Menu Categories injected dynamically -->
+            </ul>
         </div>
     </header>
 
-    <!-- ==================== VIEW 1: CUSTOMER STOREFRONT ==================== -->
-    <main id="storefront-view" class="flex-1">
-        <!-- Hero Banner (Blue-to-Purple Rounded Card Style in English) -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-            <section id="hero-banner-section" class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#145ce8] via-[#4f46e5] to-[#7c3aed] text-white p-7 sm:p-12 shadow-lg">
-                <!-- Optional Custom Background Image Overlay -->
-                <div id="hero-bg-image-layer" class="hidden absolute inset-0 bg-cover bg-center opacity-20 transition-opacity duration-500"></div>
-
-                <!-- Large Faded Shopping Cart Watermark on the Right -->
-                <div class="pointer-events-none select-none absolute -right-6 -bottom-10 text-white/10 text-[160px] sm:text-[230px] leading-none">
-                    <i class="fa-solid fa-cart-shopping"></i>
-                </div>
-
-                <!-- Left Content -->
-                <div class="relative z-10 max-w-2xl">
-                    <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-white text-xs sm:text-sm font-semibold px-3.5 py-1 rounded-full mb-4">
-                        <span id="hero-badge-text">🔥 Special Offer Running</span>
-                    </div>
-
-                    <h2 id="hero-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 leading-tight text-white">
-                        All Top Trending Products in One Place!
-                    </h2>
-
-                    <p id="hero-subtitle" class="text-blue-100 text-xs sm:text-base mb-6 leading-relaxed">
-                        Choose your favorite product and order directly from official sellers at the best discount.
-                    </p>
-
-                    <a href="#products-section" class="inline-flex items-center justify-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-gray-900 font-extrabold px-6 py-3 rounded-xl shadow-md transition transform hover:-translate-y-0.5 text-xs sm:text-sm">
-                        <span>Start Shopping</span>
-                        <i class="fa-solid fa-arrow-down text-xs"></i>
-                    </a>
-                </div>
-            </section>
+    <!-- ================= STOREFRONT VIEW ================= -->
+    <main id="store-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Hero Banner -->
+        <div id="hero-banner-box" class="relative bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-2xl p-6 sm:p-10 mb-8 text-white overflow-hidden shadow-lg">
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold mb-3">
+                    🔥 Special Offer Running
+                </span>
+                <h2 id="hero-title" class="text-2xl sm:text-4xl font-bold mb-3 leading-tight">
+                    All the Best Products in One Place!
+                </h2>
+                <p id="hero-subtitle" class="text-blue-100 text-sm sm:text-base mb-5">
+                    Choose your favorite product and order directly from official sellers with the best discounts.
+                </p>
+                <a href="#products-section" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-5 py-2.5 rounded-xl shadow transition">
+                    <span>Start Shopping</span> <i class="fa-solid fa-arrow-down"></i>
+                </a>
+            </div>
+            <!-- Decorative circles -->
+            <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+                <i class="fa-solid fa-cart-shopping text-[180px] -mb-8 -mr-8"></i>
+            </div>
         </div>
 
-        <!-- Products Grid Section -->
-        <section id="products-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <h3 id="current-category-title" class="text-lg sm:text-xl font-bold text-gray-900">All Products</h3>
-                    <p class="text-xs text-gray-500 mt-0.5">Select a category from the menu or click Order Now to buy</p>
-                </div>
-                <span id="product-count-badge" class="text-xs sm:text-sm font-medium text-gray-500 bg-white px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
-                    0 Products
-                </span>
+        <!-- Active Category Header -->
+        <div id="products-section" class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-1.5 h-6 bg-blue-600 rounded-full"></span>
+                <h3 id="active-category-heading" class="text-xl font-bold text-slate-800">All Products</h3>
             </div>
+            <span id="product-count-badge" class="text-xs font-semibold bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full w-fit">0 Products</span>
+        </div>
 
-            <!-- Products Grid -->
-            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                <!-- Product Cards Injected Here -->
+        <!-- Product Grid -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Product Cards will be injected dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-100">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
             </div>
-
-            <!-- Empty State -->
-            <div id="empty-products-state" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300">
-                <div class="w-16 h-16 bg-gray-100 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <i class="fa-solid fa-box-open text-2xl"></i>
-                </div>
-                <h4 class="text-lg font-bold text-gray-800">No Products Found</h4>
-                <p class="text-sm text-gray-500 mt-1">Please try another category or clear your search filter.</p>
-                <button onclick="resetFilters()" class="mt-4 px-5 py-2 bg-orange-500 text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition">
-                    View All Products
-                </button>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== VIEW 2: FULL PRODUCT DETAILS PAGE ==================== -->
-    <main id="product-detail-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <!-- Breadcrumb & Back Navigation -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-500">
-                <button type="button" onclick="switchView('store')" class="hover:text-orange-600 font-medium flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Home</span>
-                </button>
-                <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
-                <span id="breadcrumb-category" class="font-medium text-gray-700">Category</span>
-                <i class="fa-solid fa-chevron-right text-[10px] text-gray-400"></i>
-                <span id="breadcrumb-product-name" class="text-gray-400 truncate max-w-[150px] sm:max-w-xs">Product</span>
-            </nav>
-
-            <button type="button" onclick="switchView('store')" class="px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Back to Shop</span>
+            <h3 class="text-lg font-bold text-slate-700">No products found!</h3>
+            <p class="text-sm text-slate-500 mt-1">Please select another category or change your search term.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 transition">
+                View All Products
             </button>
         </div>
-
-        <!-- Product Main Detail Card -->
-        <div id="product-detail-content" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-10 animate-fade-in">
-            <!-- Dynamic Product Detail Content Rendered Here -->
-        </div>
-
-        <!-- Related Products Section -->
-        <section id="related-products-section" class="mb-8">
-            <div class="flex items-center justify-between mb-5">
-                <h3 class="text-lg sm:text-xl font-extrabold text-gray-900 flex items-center gap-2">
-                    <span class="w-1.5 h-6 bg-orange-500 rounded-full"></span>
-                    <span>Related & More Products</span>
-                </h3>
-                <button type="button" onclick="switchView('store')" class="text-xs sm:text-sm font-bold text-orange-600 hover:underline">
-                    View All <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
-            </div>
-            <div id="related-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                <!-- Related Product Cards Injected Here -->
-            </div>
-        </section>
     </main>
 
-    <!-- ==================== VIEW 3: ADMIN PANEL ==================== -->
-    <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- ================= ADMIN PANEL VIEW ================= -->
+    <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
         <!-- Admin Top Bar -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Admin Dashboard</h2>
-                </div>
-                <p class="text-xs sm:text-sm text-gray-500 mt-1">Manage your products, categories, logo, pixels, and store settings from here</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high text-blue-600"></i> <span>Admin Control Panel</span>
+                </h2>
+                <p class="text-sm text-slate-500">Manage products, categories, affiliate links, and all website settings from here. Changes sync everywhere in real time.</p>
             </div>
-            <div class="flex items-center gap-3">
-                <button onclick="switchView('store')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-orange-50 text-orange-600 hover:bg-orange-100 transition flex items-center gap-2">
-                    <i class="fa-solid fa-eye"></i>
-                    <span>View Live Store</span>
+            <div class="flex items-center gap-2">
+                <button onclick="switchView('store')" class="px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold text-sm rounded-xl transition">
+                    <i class="fa-solid fa-eye mr-1"></i> <span>View Live Site</span>
                 </button>
-                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition flex items-center gap-2">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
+                <button onclick="logoutAdmin()" class="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-sm rounded-xl transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> <span>Logout</span>
                 </button>
             </div>
         </div>
 
         <!-- Admin Navigation Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
-            <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-2">
-                <i class="fa-solid fa-boxes-stacked"></i> Manage Products
+        <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+            <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white transition">
+                <i class="fa-solid fa-boxes-stacked mr-1.5"></i> <span>Products</span>
             </button>
-            <button onclick="switchAdminTab('categories')" id="tab-btn-categories" class="admin-tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 transition whitespace-nowrap flex items-center gap-2">
-                <i class="fa-solid fa-layer-group"></i> Categories
+            <button onclick="switchAdminTab('categories')" id="tab-btn-categories" class="admin-tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-tags mr-1.5"></i> <span>Categories</span>
             </button>
-            <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 transition whitespace-nowrap flex items-center gap-2">
-                <i class="fa-solid fa-sliders"></i> Site, Logo & Pixels
+            <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-gear mr-1.5"></i> <span>Site & Banner Settings</span>
             </button>
-            <button onclick="switchAdminTab('security')" id="tab-btn-security" class="admin-tab-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 transition whitespace-nowrap flex items-center gap-2">
-                <i class="fa-solid fa-key"></i> Username & Password
+            <button onclick="switchAdminTab('security')" id="tab-btn-security" class="admin-tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                <i class="fa-solid fa-lock mr-1.5"></i> <span>Password & Username</span>
             </button>
         </div>
 
         <!-- TAB 1: PRODUCTS MANAGEMENT -->
-        <div id="admin-tab-products" class="admin-tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="admin-tab-products" class="admin-tab-content grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Add / Edit Product Form -->
-            <div class="lg:col-span-5">
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-24">
-                    <h3 id="product-form-title" class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-plus-circle text-orange-500"></i>
-                        <span>Add New Product</span>
-                    </h3>
-                    <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4">
-                        <input type="hidden" id="prod-id">
-                        
-                        <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hero Banner Badge Text</label>
-                        <input type="text" id="set-hero-badge" placeholder="🔥 Flash Deals • Up to 70% OFF Today" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
-                    </div>
-
+            <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                <h3 id="product-form-title" class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">
+                    Add New Product
+                </h3>
+                <form id="product-form" onsubmit="saveProduct(event)" class="space-y-4">
+                    <input type="hidden" id="prod-id">
+                    
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hero Banner Main Title</label>
-                        <input type="text" id="set-hero-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Product Name *</label>
+                        <input type="text" id="prod-name" required placeholder="e.g., Smart Watch Ultra" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hero Banner Subtitle</label>
-                        <textarea id="set-hero-subtitle" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm"></textarea>
-                    </div>
-
-                    <!-- Optional Hero Banner Image Upload / URL -->
-                    <div class="bg-orange-50/50 p-4 rounded-2xl border border-orange-100">
-                        <label class="block text-xs font-bold text-gray-800 uppercase mb-1.5">Hero Banner Feature Image (Optional Upload or URL)</label>
-                        <div class="flex flex-wrap items-center gap-2 mb-2">
-                            <label for="set-hero-image-file" class="cursor-pointer bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 rounded-xl py-2 px-3.5 text-xs font-bold inline-flex items-center gap-2 shadow-sm transition">
-                                <i class="fa-solid fa-image"></i>
-                                <span>Upload Banner Photo</span>
-                            </label>
-                            <input type="file" id="set-hero-image-file" accept="image/*" onchange="handleHeroImageUpload(event)" class="hidden">
-                            <button type="button" onclick="clearHeroImage()" class="text-xs text-red-500 hover:text-red-700 font-semibold px-2 py-1">
-                                Remove Photo
-                            </button>
-                        </div>
-                        <input type="text" id="set-hero-image" placeholder="Or paste Banner Image URL (https://...)" 
-                            class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white focus:border-orange-500 outline-none text-xs">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Website / Store Name</label>
-                            <input type="text" id="set-store-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Current Price ($) *</label>
+                            <input type="text" id="prod-price" required placeholder="49.99" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tagline</label>
-                            <input type="text" id="set-store-tagline" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Old Price ($)</label>
+                            <input type="text" id="prod-old-price" placeholder="79.99" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hero Banner Main Title</label>
-                        <input type="text" id="set-hero-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Select Category *</label>
+                        <select id="prod-category" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <!-- Options populated via JS -->
+                        </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Hero Banner Subtitle</label>
-                        <textarea id="set-hero-subtitle" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm"></textarea>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Order Button Text</label>
-                            <input type="text" id="set-order-btn-text" required placeholder="Order Now" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Order Button Color Theme</label>
-                            <select id="set-order-btn-color" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm bg-white">
-                                <option value="orange">Orange-Red (Default)</option>
-                                <option value="emerald">Emerald Green</option>
-                                <option value="blue">Royal Blue</option>
-                                <option value="dark">Premium Black</option>
-                            </select>
-                        </div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Product Image URL *</label>
+                        <input type="url" id="prod-image" required placeholder="https://example.com/image.jpg" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <p class="text-xs text-slate-400 mt-1">Provide a direct link to the product image.</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Footer Copyright Text</label>
-                        <input type="text" id="set-footer-text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 outline-none text-sm">
+                        <label class="block text-sm font-medium text-blue-700 mb-1">
+                            <i class="fa-solid fa-link"></i> <span>Affiliate Link (Order Now URL) *</span>
+                        </label>
+                        <input type="url" id="prod-link" required placeholder="https://aliexpress.com/item/..." class="w-full px-3.5 py-2 border border-blue-300 bg-blue-50/30 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <p class="text-xs text-slate-500 mt-1">Customers will be redirected to this link when clicking Order Now.</p>
                     </div>
 
-                    <!-- Marketing & Pixel Setup Section -->
-                    <div class="pt-4 border-t border-gray-200">
-                        <div class="flex items-center gap-2 mb-3">
-                            <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
-                                <i class="fa-brands fa-facebook-f text-sm"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-gray-900">Pixel & Conversion Tracking Setup</h4>
-                                <p class="text-[11px] text-gray-500">Automatically tracks PageView, ViewContent, and Order Now clicks (InitiateCheckout)</p>
-                            </div>
-                        </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Short Description</label>
+                        <textarea id="prod-desc" rows="2" placeholder="Write some details about the product..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    </div>
 
-                        <div class="space-y-3 bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
-                            <div>
-                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Facebook Pixel ID (Meta Pixel)</label>
-                                <input type="text" id="set-fb-pixel-id" placeholder="e.g., 123456789012345" 
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-blue-500 outline-none text-sm font-mono">
-                                <p class="text-[11px] text-gray-500 mt-1">Paste only your numeric Facebook Pixel ID (15-16 digits)</p>
-                            </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" id="prod-submit-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Save Product
+                        </button>
+                        <button type="button" id="prod-cancel-btn" onclick="resetProductForm()" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-sm transition">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
 
-                            <div>
-    <!-- Application JavaScript with Firebase Real-Time Sync -->
+            <!-- Product List Table -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4 border-b pb-2">
+                    <h3 class="text-lg font-bold text-slate-800">All Products List</h3>
+                    <span id="admin-total-products" class="text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Total: 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                                <th class="py-3 px-2">Product</th>
+                                <th class="py-3 px-2">Category</th>
+                                <th class="py-3 px-2">Price</th>
+                                <th class="py-3 px-2">Affiliate Link</th>
+                                <th class="py-3 px-2 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-list" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CATEGORIES MANAGEMENT -->
+        <div id="admin-tab-categories" class="admin-tab-content hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Manage Categories</h3>
+            
+            <form onsubmit="addCategory(event)" class="flex gap-2 mb-6">
+                <input type="text" id="new-category-name" required placeholder="Enter new category name (e.g., Fashion, Gadgets)..." class="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm transition">
+                    <i class="fa-solid fa-plus mr-1"></i> <span>Add</span>
+                </button>
+            </form>
+
+            <div id="admin-categories-list" class="space-y-2">
+                <!-- Category items injected dynamically -->
+            </div>
+        </div>
+
+        <!-- TAB 3: SITE & BANNER SETTINGS -->
+        <div id="admin-tab-settings" class="admin-tab-content hidden max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b pb-4">
+                <h3 class="text-lg font-bold text-slate-800">Website Info & Banner Settings</h3>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-cloud-check mr-1"></i> Live Cloud Sync Active
+                </span>
+            </div>
+            
+            <form onsubmit="saveSiteSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Store Name</label>
+                    <input type="text" id="set-store-name" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Tagline</label>
+                    <input type="text" id="set-store-tagline" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Banner Headline (Hero Title)</label>
+                    <input type="text" id="set-hero-title" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Banner Subtitle (Hero Description)</label>
+                    <textarea id="set-hero-subtitle" rows="2" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Order Button Text</label>
+                    <input type="text" id="set-order-btn-text" required placeholder="Order Now" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Order Button Color Theme</label>
+                    <select id="set-order-btn-color" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                        <option value="orange">Orange & Red (Standard)</option>
+                        <option value="emerald">Emerald Green</option>
+                        <option value="blue">Royal Blue</option>
+                        <option value="dark">Premium Dark</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Footer Copyright Text</label>
+                    <input type="text" id="set-footer-text" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow transition">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> <span>Save Changes</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- TAB 4: ADMIN CREDENTIALS (USERNAME & PASSWORD) -->
+        <div id="admin-tab-security" class="admin-tab-content hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Change Admin Username & Password</h3>
+                <p class="text-xs text-slate-500 mt-1">Update your admin login credentials for security.</p>
+            </div>
+
+            <form onsubmit="updateAdminCredentials(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">New Username</label>
+                    <input type="text" id="sec-new-username" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+                    <input type="text" id="sec-new-password" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm shadow transition">
+                    <i class="fa-solid fa-shield-check mr-1"></i> <span>Update Username & Password</span>
+                </button>
+            </form>
+        </div>
+
+    </section>
+
+    <!-- ================= ADMIN LOGIN MODAL ================= -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative animate-fade-in">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800">Admin Login</h3>
+                <p class="text-xs text-slate-500 mt-1">Enter username and password to access panel</p>
+                <div class="mt-2 inline-block bg-slate-100 text-slate-600 text-[11px] px-2.5 py-1 rounded-lg">
+                    Default: <b>admin</b> / Password: <b>1234</b>
+                </div>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" id="login-username" required placeholder="admin" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow-md transition">
+                    <span>Login</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= PRODUCT QUICK VIEW / ORDER MODAL ================= -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-fade-in">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 bg-white/90 text-slate-600 hover:text-slate-900 w-9 h-9 flex items-center justify-center rounded-full shadow">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div id="product-modal-content" class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Dynamic Product Details injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p id="footer-copyright" class="text-sm text-slate-500 text-center sm:text-left">
+                © 2026 Mega Shop. All rights reserved.
+            </p>
+            <div class="flex items-center gap-4 text-sm text-slate-500">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-shield-halved text-green-600"></i> <span>100% Verified Affiliate Links</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic with Firebase Real-Time Sync -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // User's Provided Firebase Configuration
+        // Your Firebase Configuration
         const userFirebaseConfig = {
             apiKey: "AIzaSyDhZoh_XETTw0vdJO3-5wHoY7Fb9en4S-U",
             authDomain: "aliexpress-24-1c6c1.firebaseapp.com",
@@ -388,22 +462,64 @@
             measurementId: "G-YY0N0B6X79"
         };
 
-        // Use environment config if present, otherwise fallback to user's provided Firebase config
-        const activeFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-            ? JSON.parse(__firebase_config)
-            : userFirebaseConfig;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aliexpress-24-store';
+        // Use environment config if present, otherwise use your provided Firebase config
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : userFirebaseConfig;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aliexpress-24-1c6c1';
 
-        const app = initializeApp(activeFirebaseConfig);
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
         let currentUser = null;
 
-        // --- 1. INITIAL STATE & DATA (100% English International Store) ---
+        // --- 1. INITIAL STATE & DATA ---
+        const defaultProducts = [
+            {
+                id: 'prod-1',
+                name: 'Premium Smart Watch Ultra (Series 9)',
+                price: '45.00',
+                oldPrice: '79.00',
+                category: 'Watches & Accessories',
+                image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80',
+                affiliateLink: 'https://www.aliexpress.com',
+                description: 'Waterproof design with Bluetooth calling and long-lasting battery backup.'
+            },
+            {
+                id: 'prod-2',
+                name: 'Wireless Noise Cancelling Headphones',
+                price: '59.99',
+                oldPrice: '89.00',
+                category: 'Electronics & Gadgets',
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+                affiliateLink: 'https://www.aliexpress.com',
+                description: 'Super bass sound quality with 40 hours of continuous playtime.'
+            },
+            {
+                id: 'prod-3',
+                name: 'Stylish Men Casual Sneakers',
+                price: '39.50',
+                oldPrice: '65.00',
+                category: 'Fashion & Apparel',
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+                affiliateLink: 'https://www.aliexpress.com',
+                description: 'Comfortable, lightweight sneakers crafted with a modern breathable design.'
+            },
+            {
+                id: 'prod-4',
+                name: 'Electric Mini Portable Blender & Juicer',
+                price: '28.00',
+                oldPrice: '45.00',
+                category: 'Home & Kitchen',
+                image: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=600&q=80',
+                affiliateLink: 'https://www.aliexpress.com',
+                description: 'Portable rechargeable USB blender for making fresh juice anywhere anytime.'
+            }
+        ];
+
         let appState = {
             isAdminLoggedIn: false,
             currentView: 'store',
-            activeProductId: null,
             selectedCategory: 'all',
             searchQuery: '',
             adminCreds: {
@@ -411,92 +527,25 @@
                 password: '1234'
             },
             siteSettings: {
-                storeLogo: '',
-                storeName: 'aliexpress 24',
-                tagline: 'Global Deals & Trending Products',
-                heroBadge: '🔥 Special Offer Running',
-                heroTitle: 'All Top Trending Products in One Place!',
-                heroSubtitle: 'Choose your favorite product and order directly from official sellers at the best discount.',
-                heroImage: '',
+                storeName: 'Mega Shop',
+                tagline: 'Your Trusted Destination for Best Products',
+                heroTitle: 'All the Best Products in One Place!',
+                heroSubtitle: 'Choose your favorite product and order directly from official sellers with the best discounts.',
                 orderBtnText: 'Order Now',
                 orderBtnColor: 'orange',
-                footerText: '© 2026 aliexpress 24. All rights reserved.',
-                fbPixelId: '',
-                customPixelCode: ''
+                footerText: '© 2026 Mega Shop. All rights reserved.'
             },
             categories: [
-                'Consumer Electronics',
+                'Electronics & Gadgets',
                 'Fashion & Apparel',
-                'Smart Watches & Jewelry',
+                'Watches & Accessories',
                 'Home & Kitchen',
                 'Beauty & Health'
             ],
-            products: [
-                {
-                    id: 'prod-1',
-                    name: 'Smart Watch Ultra Series 9 GPS & NFC',
-                    price: '39.99',
-                    oldPrice: '79.99',
-                    category: 'Smart Watches & Jewelry',
-                    image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80',
-                    affiliateLink: 'https://www.aliexpress.com',
-                    description: 'IP68 Waterproof, Bluetooth calling, AMOLED HD display, and 10-day battery life.'
-                },
-                {
-                    id: 'prod-2',
-                    name: 'Active Noise Cancelling Wireless Headphones',
-                    price: '49.50',
-                    oldPrice: '89.00',
-                    category: 'Consumer Electronics',
-                    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-                    affiliateLink: 'https://www.aliexpress.com',
-                    description: 'Hi-Res Studio Bass sound quality with 40 hours playtime and fast USB-C charging.'
-                },
-                {
-                    id: 'prod-3',
-                    name: 'Men Breathable Running & Casual Sneakers',
-                    price: '28.90',
-                    oldPrice: '54.00',
-                    category: 'Fashion & Apparel',
-                    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
-                    affiliateLink: 'https://www.aliexpress.com',
-                    description: 'Ultralight shock-absorbing sole designed for all-day comfort and street style.'
-                },
-                {
-                    id: 'prod-4',
-                    name: 'Portable USB Rechargeable Mini Blender',
-                    price: '19.99',
-                    oldPrice: '34.99',
-                    category: 'Home & Kitchen',
-                    image: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=600&q=80',
-                    affiliateLink: 'https://www.aliexpress.com',
-                    description: '6-blade stainless steel juicer cup for fresh smoothies anywhere on the go.'
-                }
-            ]
+            products: [...defaultProducts]
         };
 
-        // --- FIREBASE REAL-TIME SYNC HELPERS ---
-        function getStoreDocRef() {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'store_config', 'main');
-        }
-
-        async function syncStateToFirebase() {
-            if (!currentUser) return;
-            try {
-                const payload = {
-                    adminCreds: appState.adminCreds,
-                    siteSettings: appState.siteSettings,
-                    categories: appState.categories,
-                    products: appState.products,
-                    updatedAt: Date.now()
-                };
-                await setDoc(getStoreDocRef(), payload, { merge: true });
-            } catch (err) {
-                console.error('Firebase sync error:', err);
-                showToast('Cloud sync failed. Check Firestore permissions.', 'error');
-            }
-        }
-
+        // --- 2. FIREBASE REAL-TIME SYNC SETUP ---
         async function initFirebaseSync() {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -506,688 +555,501 @@
                     const cred = await signInAnonymously(auth);
                     currentUser = cred.user;
                 }
+            } catch (err) {
+                console.warn("Anonymous auth fallback or disabled in console, proceeding with public rules:", err);
+                currentUser = { uid: 'public-client' };
+            }
 
-                if (!currentUser) return;
-
-                onSnapshot(
-                    getStoreDocRef(),
-                    (snapshot) => {
-                        if (snapshot.exists()) {
-                            const data = snapshot.data();
-                            if (data.adminCreds) appState.adminCreds = data.adminCreds;
-                            if (data.siteSettings) appState.siteSettings = { ...appState.siteSettings, ...data.siteSettings };
-                            if (Array.isArray(data.categories)) appState.categories = data.categories;
-                            if (Array.isArray(data.products)) appState.products = data.products;
-                            initTrackingPixels();
-                            renderAll();
-                            if (appState.isAdminLoggedIn) {
-                                populateAdminForms();
-                            }
-                        } else {
-                            // Seed initial data on first visit
-                            syncStateToFirebase();
-                        }
-                    },
-                    (error) => {
-                        console.error('Firestore listener error:', error);
+            // Listen to Site Settings, Categories & Admin Credentials in Real-Time
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_config', 'main');
+            onSnapshot(configDocRef, async (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.siteSettings) appState.siteSettings = { ...appState.siteSettings, ...data.siteSettings };
+                    if (data.categories && Array.isArray(data.categories)) appState.categories = data.categories;
+                    if (data.adminCreds) appState.adminCreds = data.adminCreds;
+                    renderAll();
+                } else {
+                    // Seed initial config to Firestore on first run
+                    try {
+                        await setDoc(configDocRef, {
+                            siteSettings: appState.siteSettings,
+                            categories: appState.categories,
+                            adminCreds: appState.adminCreds
+                        });
+                    } catch (e) {
+                        console.error("Failed to seed config:", e);
                     }
-                );
-            } catch (err) {
-                console.error('Firebase auth initialization error:', err);
-            }
-        }
-
-        // --- 2. PIXEL & CONVERSION TRACKING ---
-        let activeFbPixelId = '';
-
-        function initTrackingPixels() {
-            const fbId = (appState.siteSettings.fbPixelId || '').trim();
-            const customCode = (appState.siteSettings.customPixelCode || '').trim();
-
-            if (fbId && fbId !== activeFbPixelId) {
-                activeFbPixelId = fbId;
-                if (!window.fbq) {
-                    !function(f,b,e,v,n,t,s)
-                    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-                    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-                    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-                    n.queue=[];t=b.createElement(e);t.async=!0;
-                    t.src=v;s=b.getElementsByTagName(e)[0];
-                    s.parentNode.insertBefore(t,s)}(window, document,'script',
-                    'https://connect.facebook.net/en_US/fbevents.js');
                 }
-                window.fbq('init', fbId);
-                window.fbq('track', 'PageView');
-            }
+            }, (error) => {
+                console.error("Firestore config listener error:", error);
+            });
 
-            const customContainer = document.getElementById('custom-pixel-container');
-            if (customContainer && customContainer.dataset.appliedCode !== customCode) {
-                customContainer.dataset.appliedCode = customCode;
-                customContainer.innerHTML = '';
-                if (customCode) {
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = customCode;
-                    Array.from(tempDiv.childNodes).forEach(node => {
-                        if (node.tagName === 'SCRIPT') {
-                            const newScript = document.createElement('script');
-                            if (node.src) newScript.src = node.src;
-                            else newScript.textContent = node.textContent;
-                            document.head.appendChild(newScript);
-                        } else {
-                            customContainer.appendChild(node.cloneNode(true));
-                        }
+            // Listen to Products Collection in Real-Time
+            const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'store_products');
+            onSnapshot(productsColRef, async (snapshot) => {
+                if (!snapshot.empty) {
+                    const fetchedProducts = [];
+                    snapshot.forEach((docItem) => {
+                        fetchedProducts.push(docItem.data());
                     });
+                    // Sort newest first by createdAt timestamp if available
+                    fetchedProducts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    appState.products = fetchedProducts;
+                    renderAll();
+                } else {
+                    // Seed initial sample products if Firestore collection is empty
+                    try {
+                        for (let i = 0; i < defaultProducts.length; i++) {
+                            const p = { ...defaultProducts[i], createdAt: Date.now() - i * 1000 };
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', p.id), p);
+                        }
+                    } catch (e) {
+                        console.error("Failed to seed products:", e);
+                    }
                 }
-            }
-        }
-
-        function trackPixelEvent(eventName, params = {}) {
-            try {
-                if (window.fbq && activeFbPixelId) {
-                    window.fbq('track', eventName, params);
-                }
-            } catch (err) {
-                console.warn('Pixel tracking event skipped:', err);
-            }
-        }
-
-        function trackOrderClick(productId) {
-            const p = appState.products.find(item => item.id === productId);
-            if (!p) return;
-            trackPixelEvent('InitiateCheckout', {
-                content_name: p.name,
-                content_ids: [p.id],
-                content_category: p.category,
-                content_type: 'product',
-                value: parseFloat(p.price) || 0,
-                currency: 'USD'
+            }, (error) => {
+                console.error("Firestore products listener error:", error);
             });
         }
 
-        // --- 3. UI & STYLING HELPERS ---
-        function showToast(message, type = 'success') {
+        async function syncConfigToCloud() {
+            if (!currentUser) return;
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_config', 'main');
+                await setDoc(configDocRef, {
+                    siteSettings: appState.siteSettings,
+                    categories: appState.categories,
+                    adminCreds: appState.adminCreds
+                }, { merge: true });
+            } catch (err) {
+                console.error("Error saving config to Firebase:", err);
+                showToast("Failed to sync settings to cloud. Check Firebase rules.", "error");
+            }
+        }
+
+        // --- 3. HELPER FUNCTIONS ---
+        window.showToast = function(message, type = 'success') {
             const container = document.getElementById('toast-container');
-            if (!container) return;
-
             const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-red-600' : 'bg-gray-900';
-            const iconClass = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400';
+            const bgColor = type === 'error' ? 'bg-red-600' : 'bg-slate-900';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400';
 
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
-            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
 
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
-        }
+        };
 
         function getOrderButtonClasses() {
             const color = appState.siteSettings.orderBtnColor || 'orange';
-            const map = {
-                orange: 'bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white',
-                emerald: 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white',
-                blue: 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white',
-                dark: 'bg-gray-900 hover:bg-gray-800 text-white'
-            };
-            return map[color] || map.orange;
+            switch (color) {
+                case 'emerald':
+                    return 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white';
+                case 'blue':
+                    return 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white';
+                case 'dark':
+                    return 'bg-slate-900 hover:bg-slate-800 text-white';
+                case 'orange':
+                default:
+                    return 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white';
+            }
         }
 
         function applySiteSettings() {
             const s = appState.siteSettings;
-            const logoContainer = document.getElementById('header-logo-container');
-            if (logoContainer) {
-                if (s.storeLogo) {
-                    logoContainer.innerHTML = `<img src="${s.storeLogo}" alt="${s.storeName}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-bag-shopping text-lg\\'></i>'" class="w-full h-full object-cover">`;
-                } else {
-                    logoContainer.innerHTML = `<i class="fa-solid fa-bag-shopping text-lg"></i>`;
-                }
-            }
-
-            const storeNameEl = document.getElementById('header-store-name');
-            const taglineEl = document.getElementById('header-store-tagline');
-            const heroBadgeEl = document.getElementById('hero-badge-text');
-            const heroTitleEl = document.getElementById('hero-title');
-            const heroSubEl = document.getElementById('hero-subtitle');
-            const heroBgLayer = document.getElementById('hero-bg-image-layer');
-            const footerEl = document.getElementById('footer-copyright-text');
-
-            if (storeNameEl) storeNameEl.innerText = s.storeName;
-            if (taglineEl) taglineEl.innerText = s.tagline;
-            if (heroBadgeEl) heroBadgeEl.innerText = s.heroBadge || '🔥 Special Offer Running';
-            if (heroTitleEl) heroTitleEl.innerText = s.heroTitle;
-            if (heroSubEl) heroSubEl.innerText = s.heroSubtitle;
-            if (footerEl) footerEl.innerText = s.footerText;
             document.title = `${s.storeName} - ${s.tagline}`;
+            document.getElementById('header-store-name').textContent = s.storeName;
+            document.getElementById('header-store-tagline').textContent = s.tagline;
+            document.getElementById('hero-title').textContent = s.heroTitle;
+            document.getElementById('hero-subtitle').textContent = s.heroSubtitle;
+            document.getElementById('footer-copyright').textContent = s.footerText;
 
-            if (s.heroImage && s.heroImage.trim() !== '') {
-                if (heroBgLayer) {
-                    heroBgLayer.style.backgroundImage = `url('${s.heroImage.trim()}')`;
-                    heroBgLayer.classList.remove('hidden');
-                }
-            } else {
-                if (heroBgLayer) heroBgLayer.classList.add('hidden');
-            }
+            // Populate Settings & Security Inputs in Admin Panel
+            document.getElementById('set-store-name').value = s.storeName;
+            document.getElementById('set-store-tagline').value = s.tagline;
+            document.getElementById('set-hero-title').value = s.heroTitle;
+            document.getElementById('set-hero-subtitle').value = s.heroSubtitle;
+            document.getElementById('set-order-btn-text').value = s.orderBtnText;
+            document.getElementById('set-order-btn-color').value = s.orderBtnColor || 'orange';
+            document.getElementById('set-footer-text').value = s.footerText;
+
+            document.getElementById('sec-new-username').value = appState.adminCreds.username;
+            document.getElementById('sec-new-password').value = appState.adminCreds.password;
         }
 
-        // --- 4. NAVIGATION & VIEWS ---
-        function toggleMobileMenu() {
-            const drawer = document.getElementById('mobile-menu-drawer');
-            if (drawer) drawer.classList.toggle('hidden');
-        }
-
-        function switchView(view) {
-            appState.currentView = view;
-            const storeView = document.getElementById('storefront-view');
-            const productView = document.getElementById('product-detail-view');
-            const adminView = document.getElementById('admin-view');
-            const navStoreBtn = document.getElementById('nav-store-btn');
-
-            storeView.classList.add('hidden');
-            productView.classList.add('hidden');
-            adminView.classList.add('hidden');
-
-            if (view === 'admin') {
-                adminView.classList.remove('hidden');
-                if (navStoreBtn) navStoreBtn.classList.remove('hidden');
-                populateAdminForms();
-            } else if (view === 'product') {
-                productView.classList.remove('hidden');
-                if (navStoreBtn) navStoreBtn.classList.remove('hidden');
-            } else {
-                storeView.classList.remove('hidden');
-                if (navStoreBtn) navStoreBtn.classList.add('hidden');
-            }
-        }
-
-        function handleMenuCategoryClick(cat) {
-            selectCategory(cat);
-            switchView('store');
-            const drawer = document.getElementById('mobile-menu-drawer');
-            if (drawer && !drawer.classList.contains('hidden')) {
-                drawer.classList.add('hidden');
-            }
-            const prodSec = document.getElementById('products-section');
-            if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function selectCategory(cat) {
-            appState.selectedCategory = cat;
+        // --- 4. RENDER FUNCTIONS ---
+        function renderAll() {
+            applySiteSettings();
             renderMenuCategories();
             renderStoreProducts();
+            renderAdminProducts();
+            renderAdminCategories();
+            populateCategoryDropdown();
         }
 
-        function handleSearch(query) {
-            appState.searchQuery = query.toLowerCase().trim();
-            const desktopInput = document.getElementById('desktop-search-input');
-            const mobileInput = document.getElementById('mobile-search-input');
-            if (desktopInput && desktopInput.value !== query) desktopInput.value = query;
-            if (mobileInput && mobileInput.value !== query) mobileInput.value = query;
-            if (appState.currentView !== 'store') switchView('store');
-            renderStoreProducts();
-        }
-
-        function resetFilters() {
-            appState.selectedCategory = 'all';
-            appState.searchQuery = '';
-            const desktopInput = document.getElementById('desktop-search-input');
-            const mobileInput = document.getElementById('mobile-search-input');
-            if (desktopInput) desktopInput.value = '';
-            if (mobileInput) mobileInput.value = '';
-            renderMenuCategories();
-            renderStoreProducts();
-        }
-
-        // --- 5. STOREFRONT RENDERING ---
         function renderMenuCategories() {
             const desktopMenu = document.getElementById('desktop-menu-categories');
             const mobileMenu = document.getElementById('mobile-menu-categories');
-            const allCats = ['all', ...appState.categories];
-
-            if (desktopMenu) {
-                desktopMenu.innerHTML = allCats.map(cat => {
-                    const isActive = appState.selectedCategory === cat;
-                    const label = cat === 'all' ? 'All Products' : cat;
-                    const activeClasses = isActive
-                        ? 'bg-orange-500 text-white font-bold shadow-sm'
-                        : 'text-gray-300 hover:text-white hover:bg-gray-800';
-                    return `
-                        <li>
-                            <button type="button" onclick="handleMenuCategoryClick('${cat.replace(/'/g, "\\'")}')" 
-                                class="px-3.5 py-2 rounded-xl transition whitespace-nowrap ${activeClasses}">
-                                ${label}
-                            </button>
-                        </li>
-                    `;
-                }).join('');
-            }
-
-            if (mobileMenu) {
-                mobileMenu.innerHTML = allCats.map(cat => {
-                    const isActive = appState.selectedCategory === cat;
-                    const label = cat === 'all' ? 'All Products' : cat;
-                    const activeClasses = isActive
-                        ? 'bg-orange-50 text-orange-600 font-bold'
-                        : 'text-gray-700 hover:bg-gray-50';
-                    return `
-                        <button type="button" onclick="handleMenuCategoryClick('${cat.replace(/'/g, "\\'")}')" 
-                            class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm transition flex items-center justify-between ${activeClasses}">
-                            <span>${label}</span>
-                            ${isActive ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
-                        </button>
-                    `;
-                }).join('');
-            }
-        }
-
-        function renderStoreProducts() {
-            const grid = document.getElementById('products-grid');
-            const emptyState = document.getElementById('empty-products-state');
-            const catTitle = document.getElementById('current-category-title');
-            const countBadge = document.getElementById('product-count-badge');
-            if (!grid) return;
-
-            const filtered = appState.products.filter(p => {
-                const matchCat = appState.selectedCategory === 'all' || p.category === appState.selectedCategory;
-                const matchSearch = !appState.searchQuery ||
-                    p.name.toLowerCase().includes(appState.searchQuery) ||
-                    p.category.toLowerCase().includes(appState.searchQuery) ||
-                    (p.description && p.description.toLowerCase().includes(appState.searchQuery));
-                return matchCat && matchSearch;
-            });
-
-            if (catTitle) {
-                catTitle.innerText = appState.selectedCategory === 'all' ? 'All Products' : appState.selectedCategory;
-            }
-            if (countBadge) {
-                countBadge.innerText = `${filtered.length} Products`;
-            }
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                if (emptyState) emptyState.classList.remove('hidden');
-                return;
-            }
-
-            if (emptyState) emptyState.classList.add('hidden');
-            const btnText = appState.siteSettings.orderBtnText || 'Order Now';
-            const btnClass = getOrderButtonClasses();
-
-            grid.innerHTML = filtered.map(p => {
-                const priceNum = parseFloat(p.price);
-                const oldPriceNum = parseFloat(p.oldPrice);
-                let discountTag = '';
-                if (!isNaN(priceNum) && !isNaN(oldPriceNum) && oldPriceNum > priceNum) {
-                    const pct = Math.round(((oldPriceNum - priceNum) / oldPriceNum) * 100);
-                    if (pct > 0) {
-                        discountTag = `<span class="absolute top-2.5 right-2.5 bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">-${pct}%</span>`;
-                    }
-                }
-
+            const allCategories = ['all', ...appState.categories];
+            
+            // Desktop Navigation Menu Items
+            desktopMenu.innerHTML = allCategories.map(cat => {
+                const isAll = cat === 'all';
+                const label = isAll ? 'All Products' : cat;
+                const isActive = appState.selectedCategory === cat && appState.currentView === 'store';
+                const activeClasses = isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-slate-200 hover:bg-slate-800 hover:text-white';
+                
                 return `
-                    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
-                        <div onclick="openProductModal('${p.id}')" class="relative aspect-square bg-gray-50 overflow-hidden cursor-pointer">
-                            <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400/f3f4f6/9ca3af?text=Product'" 
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            <span class="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-gray-800 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                                ${p.category}
-                            </span>
-                            ${discountTag}
-                        </div>
+                    <li>
+                        <button onclick="handleMenuCategoryClick('${cat.replace(/'/g, "\\'")}')" 
+                            class="whitespace-nowrap px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 ${activeClasses}">
+                            ${isAll ? '<i class="fa-solid fa-house text-xs"></i>' : ''}
+                            <span>${label}</span>
+                        </button>
+                    </li>
+                `;
+            }).join('');
 
-                        <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
-                            <div>
-                                <h4 onclick="openProductModal('${p.id}')" class="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 hover:text-orange-600 cursor-pointer mb-2 leading-snug">
-                                    ${p.name}
-                                </h4>
-                                <div class="flex items-baseline gap-2 mb-3">
-                                    <span class="text-base sm:text-lg font-extrabold text-orange-600">$${p.price}</span>
-                                    ${p.oldPrice ? `<span class="text-xs text-gray-400 line-through">$${p.oldPrice}</span>` : ''}
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-2 pt-1">
-                                <a href="${p.affiliateLink}" target="_blank" rel="noopener noreferrer" onclick="trackOrderClick('${p.id}')" 
-                                    class="flex-1 ${btnClass} text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl text-center transition shadow-sm flex items-center justify-center gap-1.5 active:scale-95">
-                                    <i class="fa-solid fa-bag-shopping"></i>
-                                    <span>${btnText}</span>
-                                </a>
-                                <button type="button" onclick="openProductModal('${p.id}')" title="View Details" 
-                                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-gray-200 hover:border-orange-500 hover:text-orange-600 text-gray-600 flex items-center justify-center transition shrink-0">
-                                    <i class="fa-regular fa-eye text-xs sm:text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+            // Mobile Drawer Menu Items
+            mobileMenu.innerHTML = allCategories.map(cat => {
+                const isAll = cat === 'all';
+                const label = isAll ? 'All Products' : cat;
+                const isActive = appState.selectedCategory === cat && appState.currentView === 'store';
+                const activeClasses = isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-slate-200 hover:bg-slate-800';
+                
+                return `
+                    <li>
+                        <button onclick="handleMenuCategoryClick('${cat.replace(/'/g, "\\'")}'); toggleMobileMenu();" 
+                            class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center justify-between ${activeClasses}">
+                            <span>${label}</span>
+                            <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                        </button>
+                    </li>
                 `;
             }).join('');
         }
 
-        // --- 6. FULL PRODUCT DETAILS PAGE & RELATED PRODUCTS ---
-        function openProductModal(id) {
-            const p = appState.products.find(prod => prod.id === id);
-            if (!p) return;
+        window.toggleMobileMenu = function() {
+            const drawer = document.getElementById('mobile-menu-drawer');
+            drawer.classList.toggle('hidden');
+        };
 
-            appState.activeProductId = id;
-            appState.currentView = 'product';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.handleMenuCategoryClick = function(category) {
+            appState.selectedCategory = category;
+            if (appState.currentView !== 'store') {
+                switchView('store');
+            } else {
+                renderMenuCategories();
+                renderStoreProducts();
+            }
+            const section = document.getElementById('products-section');
+            if (section && category !== 'all') {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
 
-            trackPixelEvent('ViewContent', {
-                content_name: p.name,
-                content_ids: [p.id],
-                content_category: p.category,
-                content_type: 'product',
-                value: parseFloat(p.price) || 0,
-                currency: 'USD'
+        function renderStoreProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('product-count-badge');
+            const heading = document.getElementById('active-category-heading');
+
+            heading.textContent = appState.selectedCategory === 'all' ? 'All Products' : appState.selectedCategory;
+
+            // Filter by category and search
+            const filtered = appState.products.filter(p => {
+                const matchCat = appState.selectedCategory === 'all' || p.category === appState.selectedCategory;
+                const query = appState.searchQuery.toLowerCase();
+                const matchSearch = p.name.toLowerCase().includes(query) || 
+                                    p.category.toLowerCase().includes(query) ||
+                                    (p.description && p.description.toLowerCase().includes(query));
+                return matchCat && matchSearch;
             });
 
-            renderProductDetailPage(p);
-            switchView('product');
-        }
+            countBadge.textContent = `${filtered.length} Products`;
 
-        function renderProductDetailPage(p) {
-            const detailContainer = document.getElementById('product-detail-content');
-            const breadcrumbCat = document.getElementById('breadcrumb-category');
-            const breadcrumbName = document.getElementById('breadcrumb-product-name');
-            if (!detailContainer) return;
-
-            if (breadcrumbCat) breadcrumbCat.innerText = p.category;
-            if (breadcrumbName) breadcrumbName.innerText = p.name;
-
-            const btnText = appState.siteSettings.orderBtnText || 'Order Now';
-            const btnClass = getOrderButtonClasses();
-
-            const priceNum = parseFloat(p.price);
-            const oldPriceNum = parseFloat(p.oldPrice);
-            let discountBadgeHtml = '';
-            if (!isNaN(priceNum) && !isNaN(oldPriceNum) && oldPriceNum > priceNum) {
-                const discountPercent = Math.round(((oldPriceNum - priceNum) / oldPriceNum) * 100);
-                if (discountPercent > 0) {
-                    discountBadgeHtml = `<span class="bg-red-100 text-red-600 text-xs font-extrabold px-2.5 py-1 rounded-full">-${discountPercent}% OFF</span>`;
-                }
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
             }
 
-            const oldPriceHtml = p.oldPrice ? `<span class="text-lg text-gray-400 line-through">$${p.oldPrice}</span>` : '';
+            emptyState.classList.add('hidden');
+            const btnText = appState.siteSettings.orderBtnText || 'Order Now';
+            const btnStyle = getOrderButtonClasses();
 
-            detailContainer.innerHTML = `
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 p-5 sm:p-8">
-                    <!-- Left Column: Product Image -->
-                    <div class="lg:col-span-5 flex flex-col">
-                        <div class="bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden aspect-square flex items-center justify-center p-4 relative group">
-                            <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x600/f3f4f6/9ca3af?text=Product+Image'" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
-                            <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-gray-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-gray-100">
-                                ${p.category}
+            grid.innerHTML = filtered.map(product => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+                    <!-- Product Image (Click opens quick view) -->
+                    <div onclick="openProductModal('${product.id}')" class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer">
+                        <img src="${product.image}" alt="${product.name}" 
+                            onerror="this.src='https://placehold.co/600x450/e2e8f0/475569?text=Product+Image'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-lg">
+                            ${product.category}
+                        </span>
+                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="bg-white text-slate-900 text-xs font-bold px-3 py-1.5 rounded-full shadow">
+                                View Details
                             </span>
                         </div>
                     </div>
 
-                    <!-- Right Column: Product Info & Order Action -->
-                    <div class="lg:col-span-7 flex flex-col justify-between">
+                    <!-- Product Details -->
+                    <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="flex flex-wrap items-center gap-3 mb-3">
-                                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> In Stock & Ready to Ship
-                                </span>
-                                <div class="flex items-center gap-1 text-amber-400 text-sm">
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star"></i>
-                                    <i class="fa-solid fa-star-half-stroke"></i>
-                                    <span class="text-gray-500 text-xs font-medium ml-1">(4.9 / 5 Verified Reviews)</span>
-                                </div>
-                            </div>
-
-                            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-snug mb-4">${p.name}</h1>
-
-                            <div class="bg-orange-50/60 border border-orange-100 rounded-2xl p-4 mb-6 flex flex-wrap items-center gap-3">
-                                <span class="text-3xl sm:text-4xl font-extrabold text-orange-600">$${p.price}</span>
-                                ${oldPriceHtml}
-                                ${discountBadgeHtml}
-                            </div>
-
-                            <div class="mb-6">
-                                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2">Product Description</h3>
-                                <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
-                                    ${p.description || 'Premium quality trending product available at an exclusive discounted price.'}
-                                </p>
-                            </div>
-
-                            <div class="mb-6">
-                                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Key Highlights</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-gray-700">
-                                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
-                                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                                        <span>100% Authentic & Top Rated</span>
-                                    </div>
-                                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
-                                        <i class="fa-solid fa-truck-fast text-orange-500"></i>
-                                        <span>Fast Worldwide Shipping</span>
-                                    </div>
-                                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
-                                        <i class="fa-solid fa-rotate-left text-blue-500"></i>
-                                        <span>Easy Return & Refund Policy</span>
-                                    </div>
-                                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
-                                        <i class="fa-solid fa-shield-halved text-purple-500"></i>
-                                        <span>Secure Checkout Protection</span>
-                                    </div>
-                                </div>
-                            </div>
+                            <h4 onclick="openProductModal('${product.id}')" class="cursor-pointer font-bold text-slate-800 text-base line-clamp-2 mb-1 group-hover:text-blue-600 transition">
+                                ${product.name}
+                            </h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mb-3">
+                                ${product.description || 'Top quality original product.'}
+                            </p>
                         </div>
 
-                        <!-- Primary Order Now & Share Actions -->
-                        <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
-                            <a href="${p.affiliateLink}" target="_blank" rel="noopener noreferrer" onclick="trackOrderClick('${p.id}')" class="flex-1 ${btnClass} font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2.5 active:scale-95">
-                                <i class="fa-solid fa-bag-shopping"></i>
-                                <span>${btnText}</span>
-                                <i class="fa-solid fa-arrow-right text-sm"></i>
-                            </a>
-                            <button type="button" onclick="copyProductShareLink()" class="px-5 py-4 rounded-2xl border-2 border-gray-200 hover:border-gray-300 bg-white text-gray-700 font-bold text-sm flex items-center justify-center gap-2 transition">
-                                <i class="fa-solid fa-share-nodes"></i>
-                                <span>Share</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            renderRelatedProducts(p);
-        }
-
-        function renderRelatedProducts(currentProduct) {
-            const relatedSection = document.getElementById('related-products-section');
-            const relatedGrid = document.getElementById('related-products-grid');
-            if (!relatedSection || !relatedGrid) return;
-
-            const sameCategory = appState.products.filter(item => item.id !== currentProduct.id && item.category === currentProduct.category);
-            const otherProducts = appState.products.filter(item => item.id !== currentProduct.id && item.category !== currentProduct.category);
-            const combined = [...sameCategory, ...otherProducts].slice(0, 8);
-
-            if (combined.length === 0) {
-                relatedSection.classList.add('hidden');
-                return;
-            }
-
-            relatedSection.classList.remove('hidden');
-            const btnText = appState.siteSettings.orderBtnText || 'Order Now';
-            const btnClass = getOrderButtonClasses();
-
-            relatedGrid.innerHTML = combined.map(item => `
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden group">
-                    <div onclick="openProductModal('${item.id}')" class="relative aspect-square bg-gray-50 overflow-hidden cursor-pointer">
-                        <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/400x400/f3f4f6/9ca3af?text=Product'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        <span class="absolute top-2.5 left-2.5 bg-white/95 text-gray-700 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
-                            ${item.category}
-                        </span>
-                    </div>
-                    <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
                         <div>
-                            <h3 onclick="openProductModal('${item.id}')" class="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2 hover:text-orange-600 cursor-pointer mb-2">
-                                ${item.name}
-                            </h3>
+                            <!-- Price -->
                             <div class="flex items-baseline gap-2 mb-3">
-                                <span class="text-base sm:text-lg font-extrabold text-orange-600">$${item.price}</span>
-                                ${item.oldPrice ? `<span class="text-xs text-gray-400 line-through">$${item.oldPrice}</span>` : ''}
+                                <span class="text-xl font-extrabold text-slate-900">$${product.price}</span>
+                                ${product.oldPrice ? `<span class="text-xs text-slate-400 line-through">$${product.oldPrice}</span>` : ''}
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a href="${item.affiliateLink}" target="_blank" rel="noopener noreferrer" onclick="trackOrderClick('${item.id}')" class="flex-1 ${btnClass} text-xs font-bold py-2.5 px-3 rounded-xl text-center transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-bag-shopping"></i> ${btnText}
-                            </a>
-                            <button type="button" onclick="openProductModal('${item.id}')" title="View Details" class="w-9 h-9 rounded-xl border border-gray-200 hover:border-orange-500 hover:text-orange-600 text-gray-600 flex items-center justify-center transition">
-                                <i class="fa-regular fa-eye text-xs"></i>
-                            </button>
+
+                            <!-- E-commerce Style Order Now Button -->
+                            <div class="flex gap-2">
+                                <a href="${product.affiliateLink}" target="_blank" rel="noopener noreferrer"
+                                    class="flex-1 py-2.5 px-4 ${btnStyle} font-bold text-sm rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                    <span>${btnText}</span>
+                                </a>
+                                <button onclick="openProductModal('${product.id}')" title="View Details"
+                                    class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
 
-        function copyProductShareLink() {
-            const tempInput = document.createElement('input');
-            tempInput.value = window.location.href;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Product link copied to clipboard!');
-        }
+        window.openProductModal = function(id) {
+            const p = appState.products.find(item => item.id === id);
+            if (!p) return;
 
-        // --- 7. ADMIN AUTHENTICATION & TABS ---
-        function openAdminAccess() {
+            const btnText = appState.siteSettings.orderBtnText || 'Order Now';
+            const btnStyle = getOrderButtonClasses();
+            const modal = document.getElementById('product-detail-modal');
+            const content = document.getElementById('product-modal-content');
+
+            content.innerHTML = `
+                <div class="bg-slate-100 aspect-square md:aspect-auto">
+                    <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x600?text=Product'" class="w-full h-full object-cover">
+                </div>
+                <div class="p-6 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block bg-blue-50 text-blue-600 text-xs font-bold px-2.5 py-1 rounded-lg mb-2">
+                            ${p.category}
+                        </span>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">${p.name}</h3>
+                        <div class="flex items-baseline gap-2.5 mb-4 pb-4 border-b border-slate-100">
+                            <span class="text-2xl font-extrabold text-slate-900">$${p.price}</span>
+                            ${p.oldPrice ? `<span class="text-sm text-slate-400 line-through">$${p.oldPrice}</span>` : ''}
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            ${p.description || 'Order this product directly from our verified partner store at the best price.'}
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <a href="${p.affiliateLink}" target="_blank" rel="noopener noreferrer"
+                            class="w-full py-3 px-5 ${btnStyle} font-bold text-base rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span>${btnText}</span>
+                        </a>
+                        <p class="text-[11px] text-center text-slate-400">
+                            <i class="fa-solid fa-lock text-emerald-500 mr-1"></i> Secure Checkout on Official Store
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        };
+
+        window.closeProductModal = function() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        };
+
+        // --- 5. STORE INTERACTIONS ---
+        window.selectCategory = function(category) {
+            appState.selectedCategory = category;
+            renderMenuCategories();
+            renderStoreProducts();
+        };
+
+        window.handleSearch = function(val) {
+            appState.searchQuery = val;
+            document.getElementById('search-input-desktop').value = val;
+            document.getElementById('search-input-mobile').value = val;
+            renderStoreProducts();
+        };
+
+        window.resetFilters = function() {
+            appState.selectedCategory = 'all';
+            handleSearch('');
+            renderMenuCategories();
+        };
+
+        // --- 6. NAVIGATION & ADMIN AUTH ---
+        window.openAdminAccess = function() {
             if (appState.isAdminLoggedIn) {
                 switchView('admin');
             } else {
-                const modal = document.getElementById('login-modal');
-                const err = document.getElementById('login-error-msg');
-                if (err) err.classList.add('hidden');
-                if (modal) modal.classList.remove('hidden');
+                document.getElementById('login-modal').classList.remove('hidden');
+                document.getElementById('login-username').focus();
             }
-        }
+        };
 
-        function closeLoginModal() {
-            const modal = document.getElementById('login-modal');
-            if (modal) modal.classList.add('hidden');
-        }
+        window.closeLoginModal = function() {
+            document.getElementById('login-modal').classList.add('hidden');
+        };
 
-        function handleAdminLogin(e) {
+        window.handleAdminLogin = function(e) {
             e.preventDefault();
             const u = document.getElementById('login-username').value.trim();
             const p = document.getElementById('login-password').value.trim();
-            const err = document.getElementById('login-error-msg');
 
             if (u === appState.adminCreds.username && p === appState.adminCreds.password) {
                 appState.isAdminLoggedIn = true;
                 closeLoginModal();
                 document.getElementById('login-username').value = '';
                 document.getElementById('login-password').value = '';
-                const adminBtnText = document.getElementById('admin-btn-text');
-                if (adminBtnText) adminBtnText.innerText = 'Dashboard';
                 switchView('admin');
-                showToast('Welcome back to Admin Dashboard!');
+                showToast('Welcome to the Admin Panel!');
             } else {
-                if (err) err.classList.remove('hidden');
+                showToast('Invalid username or password!', 'error');
             }
-        }
+        };
 
-        function logoutAdmin() {
+        window.logoutAdmin = function() {
             appState.isAdminLoggedIn = false;
-            const adminBtnText = document.getElementById('admin-btn-text');
-            if (adminBtnText) adminBtnText.innerText = 'Admin Panel';
             switchView('store');
             showToast('Logged out successfully');
-        }
+        };
 
-        function switchAdminTab(tabName) {
+        window.switchView = function(view) {
+            appState.currentView = view;
+            const storeView = document.getElementById('store-view');
+            const adminView = document.getElementById('admin-view');
+            const navStoreBtn = document.getElementById('nav-store-btn');
+            const adminBtnText = document.getElementById('admin-btn-text');
+
+            if (view === 'admin') {
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                navStoreBtn.classList.remove('hidden');
+                adminBtnText.textContent = 'Dashboard';
+                renderAll();
+            } else {
+                adminView.classList.add('hidden');
+                storeView.classList.remove('hidden');
+                navStoreBtn.classList.add('hidden');
+                adminBtnText.textContent = appState.isAdminLoggedIn ? 'Admin Dashboard' : 'Admin Panel';
+                renderAll();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.switchAdminTab = function(tabName) {
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-                btn.classList.remove('bg-gray-900', 'text-white');
-                btn.classList.add('bg-white', 'text-gray-600', 'border', 'border-gray-200');
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
             });
 
-            const targetTab = document.getElementById(`admin-tab-${tabName}`);
-            const targetBtn = document.getElementById(`tab-btn-${tabName}`);
-            if (targetTab) targetTab.classList.remove('hidden');
-            if (targetBtn) {
-                targetBtn.classList.remove('bg-white', 'text-gray-600', 'border', 'border-gray-200');
-                targetBtn.classList.add('bg-gray-900', 'text-white');
-            }
-        }
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+        };
 
-        // --- 8. ADMIN PRODUCT CRUD & IMAGE UPLOAD ---
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const dataUrl = e.target.result;
-                document.getElementById('prod-image').value = dataUrl;
-                updateImagePreview(dataUrl);
-            };
-            reader.readAsDataURL(file);
-        }
+        // --- 7. ADMIN CRUD: PRODUCTS (Syncs to Firebase) ---
+        function renderAdminProducts() {
+            const tbody = document.getElementById('admin-products-list');
+            document.getElementById('admin-total-products').textContent = `Total: ${appState.products.length}`;
 
-        function updateImagePreview(url) {
-            const previewBox = document.getElementById('prod-image-preview-box');
-            const previewImg = document.getElementById('prod-image-preview');
-            if (!previewBox || !previewImg) return;
-
-            if (url && url.trim() !== '') {
-                previewImg.src = url.trim();
-                previewBox.classList.remove('hidden');
-            } else {
-                previewBox.classList.add('hidden');
-            }
-        }
-
-        function clearProductImage() {
-            document.getElementById('prod-image').value = '';
-            document.getElementById('prod-image-file').value = '';
-            updateImagePreview('');
-        }
-
-        function saveProduct(e) {
-            e.preventDefault();
-            const imageVal = document.getElementById('prod-image').value.trim();
-            if (!imageVal) {
-                showToast('Please upload or enter a product image URL', 'error');
+            if (appState.products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No products added yet.</td></tr>`;
                 return;
             }
 
+            tbody.innerHTML = appState.products.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-2">
+                        <div class="flex items-center gap-3">
+                            <img src="${p.image}" onerror="this.src='https://placehold.co/100x100?text=Img'" class="w-10 h-10 rounded-lg object-cover bg-slate-100">
+                            <span class="font-semibold text-slate-800 line-clamp-1 max-w-[160px]">${p.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-2">
+                        <span class="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-md">${p.category}</span>
+                    </td>
+                    <td class="py-3 px-2 font-bold text-blue-600">$${p.price}</td>
+                    <td class="py-3 px-2">
+                        <a href="${p.affiliateLink}" target="_blank" class="text-xs text-blue-500 hover:underline truncate block max-w-[140px]">
+                            ${p.affiliateLink}
+                        </a>
+                    </td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">
+                        <button onclick="editProduct('${p.id}')" class="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Edit">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteProduct('${p.id}')" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition" title="Delete">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.saveProduct = async function(e) {
+            e.preventDefault();
             const id = document.getElementById('prod-id').value;
+            const existing = id ? appState.products.find(p => p.id === id) : null;
+            
             const productData = {
                 id: id || 'prod-' + Date.now(),
                 name: document.getElementById('prod-name').value.trim(),
                 price: document.getElementById('prod-price').value.trim(),
                 oldPrice: document.getElementById('prod-old-price').value.trim(),
                 category: document.getElementById('prod-category').value,
-                image: imageVal,
+                image: document.getElementById('prod-image').value.trim(),
                 affiliateLink: document.getElementById('prod-link').value.trim(),
-                description: document.getElementById('prod-desc').value.trim()
+                description: document.getElementById('prod-desc').value.trim(),
+                createdAt: existing ? (existing.createdAt || Date.now()) : Date.now()
             };
 
-            if (id) {
-                const index = appState.products.findIndex(p => p.id === id);
-                if (index !== -1) appState.products[index] = productData;
-                showToast('Product updated successfully!');
-            } else {
-                appState.products.unshift(productData);
-                showToast('New product added to store!');
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', productData.id), productData);
+                showToast(id ? 'Product updated everywhere!' : 'New product published everywhere!');
+                resetProductForm();
+            } catch (err) {
+                console.error("Error saving product:", err);
+                showToast('Error saving product to cloud.', 'error');
             }
+        };
 
-            resetProductForm();
-            renderAll();
-            syncStateToFirebase();
-        }
-
-        function editProduct(id) {
+        window.editProduct = function(id) {
             const p = appState.products.find(item => item.id === id);
             if (!p) return;
 
-            switchAdminTab('products');
             document.getElementById('prod-id').value = p.id;
             document.getElementById('prod-name').value = p.name;
             document.getElementById('prod-price').value = p.price;
@@ -1197,76 +1059,54 @@
             document.getElementById('prod-link').value = p.affiliateLink;
             document.getElementById('prod-desc').value = p.description || '';
 
-            updateImagePreview(p.image);
-            document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-blue-500"></i> <span>Edit Product</span>`;
-            document.getElementById('save-prod-btn').innerText = 'Update Product';
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+            document.getElementById('product-form-title').textContent = 'Edit Product';
+            document.getElementById('prod-submit-btn').innerHTML = `<i class="fa-solid fa-check mr-1"></i> Update Product`;
+            document.getElementById('prod-cancel-btn').classList.remove('hidden');
+            
+            document.getElementById('product-form').scrollIntoView({ behavior: 'smooth' });
+        };
 
-        function deleteProduct(id) {
-            appState.products = appState.products.filter(p => p.id !== id);
-            renderAll();
-            syncStateToFirebase();
-            showToast('Product deleted');
-        }
+        window.deleteProduct = async function(id) {
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_products', id));
+                showToast('Product deleted everywhere');
+            } catch (err) {
+                console.error("Error deleting product:", err);
+                showToast('Error deleting product.', 'error');
+            }
+        };
 
-        function resetProductForm() {
-            const form = document.getElementById('product-form');
-            if (form) form.reset();
+        window.resetProductForm = function() {
+            document.getElementById('product-form').reset();
             document.getElementById('prod-id').value = '';
-            clearProductImage();
-            document.getElementById('product-form-title').innerHTML = `<i class="fa-solid fa-plus-circle text-orange-500"></i> <span>Add New Product</span>`;
-            document.getElementById('save-prod-btn').innerText = 'Save Product';
-            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('product-form-title').textContent = 'Add New Product';
+            document.getElementById('prod-submit-btn').innerHTML = `<i class="fa-solid fa-plus mr-1"></i> Save Product`;
+            document.getElementById('prod-cancel-btn').classList.add('hidden');
+        };
+
+        // --- 8. ADMIN CRUD: CATEGORIES (Syncs to Firebase) ---
+        function populateCategoryDropdown() {
+            const select = document.getElementById('prod-category');
+            const currentVal = select.value;
+            select.innerHTML = appState.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            if (currentVal && appState.categories.includes(currentVal)) {
+                select.value = currentVal;
+            }
         }
 
-        function renderAdminProducts() {
-            const list = document.getElementById('admin-products-list');
-            const countEl = document.getElementById('admin-prod-count');
-            const catSelect = document.getElementById('prod-category');
-
-            if (catSelect) {
-                const currentVal = catSelect.value;
-                catSelect.innerHTML = appState.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-                if (appState.categories.includes(currentVal)) catSelect.value = currentVal;
-            }
-
-            if (countEl) countEl.innerText = appState.products.length;
-            if (!list) return;
-
-            if (appState.products.length === 0) {
-                list.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">No products added yet. Use the form to add your first product.</p>`;
-                return;
-            }
-
-            list.innerHTML = appState.products.map(p => `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-100 hover:bg-gray-50 transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/100x100/f3f4f6/9ca3af?text=Img'" class="w-12 h-12 rounded-lg object-cover bg-gray-100 shrink-0">
-                        <div class="min-w-0">
-                            <h4 class="font-bold text-gray-900 text-sm truncate">${p.name}</h4>
-                            <div class="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
-                                <span class="font-bold text-orange-600">$${p.price}</span>
-                                <span>•</span>
-                                <span class="truncate">${p.category}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="editProduct('${p.id}')" title="Edit" class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition">
-                            <i class="fa-solid fa-pen text-xs"></i>
-                        </button>
-                        <button type="button" onclick="deleteProduct('${p.id}')" title="Delete" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition">
-                            <i class="fa-solid fa-trash text-xs"></i>
-                        </button>
-                    </div>
+        function renderAdminCategories() {
+            const list = document.getElementById('admin-categories-list');
+            list.innerHTML = appState.categories.map((cat, idx) => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="font-medium text-slate-700">${cat}</span>
+                    <button onclick="deleteCategory(${idx})" class="text-red-500 hover:bg-red-100 p-2 rounded-lg text-xs font-semibold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Delete
+                    </button>
                 </div>
             `).join('');
         }
 
-        // --- 9. ADMIN CATEGORIES CRUD ---
-        function addCategory(e) {
+        window.addCategory = async function(e) {
             e.preventDefault();
             const input = document.getElementById('new-category-name');
             const name = input.value.trim();
@@ -1280,11 +1120,11 @@
             appState.categories.push(name);
             input.value = '';
             renderAll();
-            syncStateToFirebase();
-            showToast('Category added!');
-        }
+            await syncConfigToCloud();
+            showToast('New category added everywhere!');
+        };
 
-        function deleteCategory(index) {
+        window.deleteCategory = async function(index) {
             if (appState.categories.length <= 1) {
                 showToast('At least one category is required!', 'error');
                 return;
@@ -1295,112 +1135,27 @@
                 appState.selectedCategory = 'all';
             }
             renderAll();
-            syncStateToFirebase();
-            showToast('Category deleted');
-        }
+            await syncConfigToCloud();
+            showToast('Category deleted everywhere');
+        };
 
-        function renderAdminCategories() {
-            const list = document.getElementById('admin-categories-list');
-            if (!list) return;
-
-            list.innerHTML = appState.categories.map((cat, idx) => `
-                <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-gray-50 border border-gray-100">
-                    <span class="font-semibold text-sm text-gray-800">${cat}</span>
-                    <button type="button" onclick="deleteCategory(${idx})" class="text-xs text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg font-bold transition">
-                        Delete
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        // --- 10. LOGO UPLOAD, SITE SETTINGS & CREDENTIALS ---
-        function handleLogoUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const dataUrl = e.target.result;
-                document.getElementById('set-store-logo').value = dataUrl;
-                updateLogoPreview(dataUrl);
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function updateLogoPreview(url) {
-            const box = document.getElementById('admin-logo-preview-box');
-            if (!box) return;
-            if (url && url.trim() !== '') {
-                box.innerHTML = `<img src="${url.trim()}" alt="Logo Preview" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-bag-shopping text-2xl\\'></i>'" class="w-full h-full object-cover">`;
-            } else {
-                box.innerHTML = `<i class="fa-solid fa-bag-shopping text-2xl"></i>`;
-            }
-        }
-
-        function clearStoreLogo() {
-            document.getElementById('set-store-logo').value = '';
-            const fileInput = document.getElementById('set-store-logo-file');
-            if (fileInput) fileInput.value = '';
-            updateLogoPreview('');
-        }
-
-        function handleHeroImageUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('set-hero-image').value = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearHeroImage() {
-            document.getElementById('set-hero-image').value = '';
-            const fileInput = document.getElementById('set-hero-image-file');
-            if (fileInput) fileInput.value = '';
-        }
-
-        function populateAdminForms() {
-            const s = appState.siteSettings;
-            document.getElementById('set-store-logo').value = s.storeLogo || '';
-            updateLogoPreview(s.storeLogo || '');
-            document.getElementById('set-store-name').value = s.storeName;
-            document.getElementById('set-store-tagline').value = s.tagline;
-            document.getElementById('set-hero-badge').value = s.heroBadge || '🔥 Flash Deals • Up to 70% OFF Today';
-            document.getElementById('set-hero-title').value = s.heroTitle;
-            document.getElementById('set-hero-subtitle').value = s.heroSubtitle;
-            document.getElementById('set-hero-image').value = s.heroImage || '';
-            document.getElementById('set-order-btn-text').value = s.orderBtnText;
-            document.getElementById('set-order-btn-color').value = s.orderBtnColor;
-            document.getElementById('set-footer-text').value = s.footerText;
-            document.getElementById('set-fb-pixel-id').value = s.fbPixelId || '';
-            document.getElementById('set-custom-pixel-code').value = s.customPixelCode || '';
-
-            document.getElementById('sec-new-username').value = appState.adminCreds.username;
-            document.getElementById('sec-new-password').value = appState.adminCreds.password;
-        }
-
-        function saveSiteSettings(e) {
+        // --- 9. ADMIN: SITE SETTINGS & CREDENTIALS (Syncs to Firebase) ---
+        window.saveSiteSettings = async function(e) {
             e.preventDefault();
-            appState.siteSettings.storeLogo = document.getElementById('set-store-logo').value.trim();
             appState.siteSettings.storeName = document.getElementById('set-store-name').value.trim();
             appState.siteSettings.tagline = document.getElementById('set-store-tagline').value.trim();
-            appState.siteSettings.heroBadge = document.getElementById('set-hero-badge').value.trim();
             appState.siteSettings.heroTitle = document.getElementById('set-hero-title').value.trim();
             appState.siteSettings.heroSubtitle = document.getElementById('set-hero-subtitle').value.trim();
-            appState.siteSettings.heroImage = document.getElementById('set-hero-image').value.trim();
             appState.siteSettings.orderBtnText = document.getElementById('set-order-btn-text').value.trim();
             appState.siteSettings.orderBtnColor = document.getElementById('set-order-btn-color').value;
             appState.siteSettings.footerText = document.getElementById('set-footer-text').value.trim();
-            appState.siteSettings.fbPixelId = document.getElementById('set-fb-pixel-id').value.trim();
-            appState.siteSettings.customPixelCode = document.getElementById('set-custom-pixel-code').value.trim();
 
-            initTrackingPixels();
             renderAll();
-            syncStateToFirebase();
-            showToast('All settings & tracking saved!');
-        }
+            await syncConfigToCloud();
+            showToast('All website settings updated everywhere!');
+        };
 
-        function updateAdminCredentials(e) {
+        window.updateAdminCredentials = async function(e) {
             e.preventDefault();
             const newUser = document.getElementById('sec-new-username').value.trim();
             const newPass = document.getElementById('sec-new-password').value.trim();
@@ -1408,62 +1163,16 @@
             if (newUser && newPass) {
                 appState.adminCreds.username = newUser;
                 appState.adminCreds.password = newPass;
-                syncStateToFirebase();
-                showToast('Admin username & password updated!');
+                await syncConfigToCloud();
+                showToast('Admin username & password updated everywhere!');
             }
-        }
-
-        function renderAll() {
-            applySiteSettings();
-            renderMenuCategories();
-            renderStoreProducts();
-            renderAdminProducts();
-            renderAdminCategories();
-            if (appState.currentView === 'product' && appState.activeProductId) {
-                const activeProd = appState.products.find(p => p.id === appState.activeProductId);
-                if (activeProd) renderProductDetailPage(activeProd);
-            }
-        }
-
-        // Expose functions globally for inline HTML event handlers
-        Object.assign(window, {
-            toggleMobileMenu,
-            switchView,
-            handleMenuCategoryClick,
-            selectCategory,
-            handleSearch,
-            resetFilters,
-            openProductModal,
-            copyProductShareLink,
-            trackOrderClick,
-            openAdminAccess,
-            closeLoginModal,
-            handleAdminLogin,
-            logoutAdmin,
-            switchAdminTab,
-            handleImageUpload,
-            updateImagePreview,
-            clearProductImage,
-            saveProduct,
-            editProduct,
-            deleteProduct,
-            resetProductForm,
-            addCategory,
-            deleteCategory,
-            handleLogoUpload,
-            updateLogoPreview,
-            clearStoreLogo,
-            handleHeroImageUpload,
-            clearHeroImage,
-            saveSiteSettings,
-            updateAdminCredentials
-        });
-
-        window.onload = function() {
-            renderAll();
-            initTrackingPixels();
-            initFirebaseSync();
         };
+
+        // Initialize App & Firebase Real-Time Listeners on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+            initFirebaseSync();
+        });
     </script>
 </body>
 </html>
